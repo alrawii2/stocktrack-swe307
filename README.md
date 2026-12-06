@@ -88,4 +88,4 @@ deployment were built with Claude (Anthropic). The full declaration is in the re
 
 ## Team
 
-Abdullah Al shawaf, Kerem Şahin, Mustafa Alani, Majd Aakoulah, Anas Ravioğlu, Mohanad Mohsen.
+Anas Ravioğlu, Mohanad Abar, Abdullah Al shawaf, Mustafa Alani, Kerem Şahin (Group 4).
