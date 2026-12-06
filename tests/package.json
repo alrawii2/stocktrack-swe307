@@ -1,0 +1,12 @@
+{
+  "name": "stocktrack-tests",
+  "private": true,
+  "type": "module",
+  "description": "Browser checks for StockTrack (the unit-style test page is run-tests.html and needs no install)",
+  "scripts": {
+    "responsive": "node responsive-check.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

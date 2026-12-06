@@ -1,0 +1,9 @@
+name = "anasravioglu"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-11-01"
+
+# Shared store/admin data (used by functions/api/state.js). Applies to production and the admin branch.
+[[d1_databases]]
+binding = "DB"
+database_name = "stocktrack-state"
+database_id = "17db9b45-6e75-421e-8f74-a7c88d7b1258"

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StockTrack Admin</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+
+<!-- Sign-in gate -->
+<div id="gate" class="gate" hidden>
+  <div class="gate-bg" aria-hidden="true"><img src="../assets/img/stockroom.webp" alt=""></div>
+  <div class="gate-shade" aria-hidden="true"></div>
+
+  <header class="gate-top">
+    <a class="wordmark" href="../index.html"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>StockTrack</a>
+    <a class="gate-back" href="../index.html"><span data-slot="back-ic"></span>Store</a>
+  </header>
+
+  <main class="gate-center">
+    <h1 class="gate-title" aria-label="The back room."><span class="gw">The</span> <span class="gw">back</span> <span class="gw serif">room.</span></h1>
+    <form id="loginForm" class="gate-card" novalidate>
+      <p class="gate-card-head label">Staff only</p>
+      <label class="gf"><input id="loginEmail" type="email" autocomplete="username" placeholder=" " required><span>Email</span></label>
+      <label class="gf"><input id="loginPassword" type="password" autocomplete="current-password" placeholder=" " required><span>Password</span></label>
+      <p id="loginMsg" class="form-msg" role="alert" hidden></p>
+      <button class="gate-go" type="submit"><span class="go-text">Sign in</span><i class="go-ic" data-slot="go-ic"></i></button>
+      <button class="gate-demo" type="button" data-act="demo-login">Use demo admin</button>
+    </form>
+  </main>
+
+  <footer class="gate-foot" aria-hidden="true">
+    <span class="label"><span class="dot"></span><b id="gateUnits">0</b> units</span>
+    <span class="label"><span class="dot low"></span><b id="gateLow">0</b> low</span>
+    <span class="label gate-clock" id="gateClock"></span>
+  </footer>
+</div>
+
+<!-- App shell -->
+<div id="app" class="app" hidden>
+  <aside id="sidebar" class="sidebar" aria-label="Admin navigation">
+    <a class="wordmark" href="#overview"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>StockTrack<span class="label wordmark-tag">Admin</span></a>
+    <nav id="nav"></nav>
+    <a class="side-store" href="../index.html" target="_blank" rel="noopener"><span data-slot="store-ic"></span>View store</a>
+  </aside>
+  <div id="scrim" class="scrim" data-act="menu"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" data-act="menu" aria-label="Open navigation"><span data-slot="menu-ic"></span></button>
+      <h1 id="viewTitle" class="view-title">Overview</h1>
+      <label class="top-search"><span data-slot="search-ic"></span><span class="sr-only">Search products</span><input id="topSearch" type="search" placeholder="Search products" autocomplete="off"></label>
+      <div class="bell-wrap">
+        <button class="icon-btn" id="bellBtn" data-act="bell" aria-label="Low-stock signals" aria-expanded="false"><span data-slot="bell-ic"></span><b id="bellCount" class="bell-count" hidden></b></button>
+        <div id="bellMenu" class="pop" hidden></div>
+      </div>
+      <div class="user-chip"><span id="userAvatar" class="avatar"></span><span id="userName" class="user-name"></span>
+        <button class="icon-btn" data-act="signout" aria-label="Sign out" title="Sign out"><span data-slot="out-ic"></span></button></div>
+    </header>
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div id="overlay" class="overlay" hidden></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="../assets/vendor/gsap.min.js"></script>
+<script src="../assets/vendor/Flip.min.js"></script>
+<script src="../assets/icons.js"></script>
+<script src="../assets/data.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

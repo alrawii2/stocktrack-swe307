@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StockTrack — Always in stock</title>
+<meta name="description" content="StockTrack: a small shop with every unit counted in real time.">
+<meta name="theme-color" content="#071C22">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230C2B33'/%3E%3Crect x='7' y='8' width='18' height='4' rx='2' fill='%23E7ECEA'/%3E%3Crect x='7' y='14' width='13' height='4' rx='2' fill='%23E7ECEA'/%3E%3Crect x='7' y='20' width='7' height='4' rx='2' fill='%23FF4A1C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/img/stockroom.webp">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/store.css">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="StockTrack home">
+    <svg class="brand-mark" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="2" width="20" height="4.5" rx="2.25"/><rect x="1" y="8.75" width="14" height="4.5" rx="2.25"/><rect class="sig" x="1" y="15.5" width="8" height="4.5" rx="2.25"/></svg>
+    <span>StockTrack</span>
+  </a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#shelf">Shelf</a>
+    <a href="#flow">Flow</a>
+    <a href="#value">Value</a>
+    <a href="#system">System</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="nav-btn" id="openAccount" aria-label="Account" data-icon="user" data-size="18"></button>
+    <button class="nav-btn nav-bag" id="openBag" aria-label="Open bag" data-icon="shopping-bag" data-size="18"><span class="bag-count" id="bagCount" hidden>0</span></button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-media" aria-hidden="true"><img src="assets/img/stockroom.webp" alt="" id="heroImg"></div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="label hero-label"><span class="dot"></span><span id="heroUnits">0</span> units on the shelf right now</p>
+      <h1 class="hero-title" aria-label="Always in stock."><span class="w">Always</span> <span class="w">in</span> <span class="w serif">stock.</span></h1>
+      <div class="hero-foot">
+        <p class="hero-sub">A small shop where every unit is counted the moment it moves.</p>
+        <div class="hero-cta">
+          <a class="btn btn-buoy magnetic" href="#shelf"><span>Shop the shelf</span><i data-icon="arrow-down-right" data-size="18"></i></a>
+          <a class="btn btn-ghost" href="#flow"><span>How it works</span></a>
+        </div>
+      </div>
+    </div>
+    <aside class="live glass" id="liveCard" aria-label="Live stock">
+      <header><span class="label">Live stock</span><span class="live-pulse"><span class="dot"></span></span></header>
+      <ul id="liveList"></ul>
+    </aside>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+
+  <!-- SHELF -->
+  <section class="shelf" id="shelf">
+    <header class="sec-head">
+      <h2 class="display reveal-words">The shelf<sup class="mono" id="shelfCount">08</sup></h2>
+      <div class="shelf-tools">
+        <label class="search"><i data-icon="search" data-size="16"></i><input id="search" type="search" placeholder="Search" aria-label="Search products" autocomplete="off"></label>
+        <div class="chips" id="chips" role="tablist" aria-label="Categories"></div>
+      </div>
+    </header>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="shelfEmpty" hidden>Nothing on this shelf.</p>
+  </section>
+
+  <!-- FLOW -->
+  <section class="flow" id="flow">
+    <div class="flow-pin">
+      <header class="flow-head">
+        <p class="label">One unit, start to finish</p>
+        <h2 class="display">Every unit, <span class="serif">accounted for.</span></h2>
+      </header>
+      <div class="flow-stage">
+        <figure class="flow-product">
+          <img src="assets/img/bottle.webp" alt="Water Bottle">
+          <figcaption class="mono">WB-410</figcaption>
+          <div class="flow-badge glass" id="flowBadge"><span class="dot" id="flowDot"></span><span id="flowBadgeText">In stock</span></div>
+        </figure>
+        <div class="flow-read">
+          <div class="flow-count"><span class="mono" id="flowNum">09</span><small class="label">units</small></div>
+          <div class="meter meter-lg" aria-hidden="true"><i id="flowFill"></i><b style="left:50%"></b><em class="label" style="left:50%">min 8</em></div>
+        </div>
+      </div>
+      <div class="flow-track"><div class="flow-rail" aria-hidden="true"><i id="flowRail"></i></div>
+      <ol class="flow-steps" id="flowSteps">
+        <li><span class="step-ic" data-icon="shopping-bag" data-size="18"></span><div><b>Order placed</b><small class="mono">checkout</small></div></li>
+        <li><span class="step-ic" data-icon="minus" data-size="18"></span><div><b>Stock deducted</b><small class="mono">9 − 1 = 8</small></div></li>
+        <li><span class="step-ic" data-icon="bell" data-size="18"></span><div><b>Signal raised</b><small class="mono">stock ≤ min</small></div></li>
+        <li><span class="step-ic" data-icon="clipboard-list" data-size="18"></span><div><b>Reorder drafted</b><small class="mono">max(8 × 2 − 8, 1) = 8</small></div></li>
+        <li><span class="step-ic" data-icon="package-check" data-size="18"></span><div><b>Stock received</b><small class="mono">8 + 8 = 16</small></div></li>
+      </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- VALUE -->
+  <section class="value" id="value">
+    <header class="sec-head">
+      <h2 class="display reveal-words">Worth it, <span class="serif">in numbers.</span></h2>
+      <p class="label">3-year model · 15% discount rate</p>
+    </header>
+    <div class="stats">
+      <article class="stat"><p class="stat-num"><span data-count="78111" data-prefix="₺">₺0</span></p><p class="label">Net present value</p></article>
+      <article class="stat"><p class="stat-num"><span data-count="301.4" data-decimals="1" data-suffix="%">0%</span></p><p class="label">Return on investment</p></article>
+      <article class="stat"><p class="stat-num"><span data-count="5.07" data-decimals="2">0</span><small>mo</small></p><p class="label">Payback period</p></article>
+    </div>
+    <figure class="cash" aria-label="Net cash flow per year">
+      <svg id="cashChart" viewBox="0 0 1200 300" preserveAspectRatio="none" role="img" aria-label="Year 0: minus 18,000 lira. Year 1: 42,600. Year 2: 42,060. Year 3: 41,466."></svg>
+      <figcaption class="cash-legend">
+        <span><b class="mono">−₺18,000</b><small class="label">Year 0 · build</small></span>
+        <span><b class="mono">+₺42,600</b><small class="label">Year 1</small></span>
+        <span><b class="mono">+₺42,060</b><small class="label">Year 2</small></span>
+        <span><b class="mono">+₺41,466</b><small class="label">Year 3</small></span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- SYSTEM -->
+  <section class="system" id="system">
+    <header class="sec-head">
+      <h2 class="display reveal-words">Four tiers, <span class="serif">one truth.</span></h2>
+      <p class="label">Production architecture</p>
+    </header>
+    <div class="tiers">
+      <div class="stack" id="stack" aria-hidden="true">
+        <svg viewBox="0 0 520 580">
+          <g class="plate" data-i="3"><path d="M260 330 500 440 260 550 20 440Z"/><path class="edge" d="M20 440v14l240 110 240-110v-14L260 550Z"/><g class="glyph" transform="translate(260 440)"><ellipse rx="34" ry="12" cy="-8"/><path d="M-34-8v16c0 7 15 12 34 12s34-5 34-12V-8"/></g></g>
+          <g class="plate" data-i="2"><path d="M260 230 500 340 260 450 20 340Z"/><path class="edge" d="M20 340v14l240 110 240-110v-14L260 450Z"/><g class="glyph" transform="translate(260 340)"><path d="M-30 0 0-14 30 0 0 14Z"/><path d="M-30 0v10L0 24l30-14V0"/></g></g>
+          <g class="plate" data-i="1"><path d="M260 130 500 240 260 350 20 240Z"/><path class="edge" d="M20 240v14l240 110 240-110v-14L260 350Z"/><g class="glyph" transform="translate(260 240)"><path d="M-36 0h20m32 0h20M-16-10 0 0l-16 10M16-10 0 0l16 10"/></g></g>
+          <g class="plate top" data-i="0"><path d="M260 30 500 140 260 250 20 140Z"/><path class="edge" d="M20 140v14l240 110 240-110v-14L260 250Z"/><g class="glyph" transform="translate(260 140)"><path d="M-44 0 0-20 44 0 0 20Z"/><path d="M-22 0 0-10 22 0"/></g></g>
+        </svg>
+      </div>
+      <ol class="tier-list" id="tierList">
+        <li><span class="mono">01</span><div><h3>Presentation</h3><p class="mono">HTML5 · CSS3 · ES6</p></div></li>
+        <li><span class="mono">02</span><div><h3>API &amp; auth</h3><p class="mono">Node.js · Express · JWT</p></div></li>
+        <li><span class="mono">03</span><div><h3>Business logic</h3><p class="mono">stock locks · reorder triggers</p></div></li>
+        <li><span class="mono">04</span><div><h3>Database</h3><p class="mono">PostgreSQL · ACID</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- BACK ROOM -->
+  <section class="backroom" id="backroom">
+    <p class="label">For the owner</p>
+    <h2 class="display huge"><span class="reveal-line">Run the</span> <span class="reveal-line serif">back room.</span></h2>
+    <a class="btn btn-dark btn-xl magnetic" href="admin/index.html"><span>Open admin</span><i data-icon="arrow-up-right" data-size="22"></i></a>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-top">
+    <div><p class="label">Team</p><p class="foot-names">Abdullah Al shawaf · Kerem Şahin · Mustafa Alani · Majd Aakoulah · Anas Ravioğlu · Mohanad Mohsen</p></div>
+    <div><p class="label">Course</p><p>SWE307 · İstinye University · Fall 2026</p></div>
+    <div><p class="label">Note</p><p>Demo store. No real payments.</p></div>
+  </div>
+  <p class="foot-word" aria-hidden="true">StockTrack</p>
+</footer>
+
+<!-- OVERLAYS -->
+<div class="scrim" id="scrim" hidden></div>
+
+<aside class="drawer" id="bag" aria-label="Bag" aria-hidden="true" tabindex="-1">
+  <header class="drawer-head"><h2 class="display">Bag</h2><button class="icon-btn" data-close aria-label="Close" data-icon="x" data-size="20"></button></header>
+  <div class="drawer-body" id="bagBody"></div>
+  <footer class="drawer-foot" id="bagFoot"></footer>
+</aside>
+
+<aside class="drawer" id="account" aria-label="Account" aria-hidden="true" tabindex="-1">
+  <header class="drawer-head"><h2 class="display" id="accountTitle">Account</h2><button class="icon-btn" data-close aria-label="Close" data-icon="x" data-size="20"></button></header>
+  <div class="drawer-body" id="accountBody"></div>
+</aside>
+
+<div class="modal" id="quick" role="dialog" aria-modal="true" aria-label="Product" aria-hidden="true" tabindex="-1"><div class="modal-card" id="quickCard"></div></div>
+
+<div class="toast glass" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/lenis.min.js"></script>
+<script src="assets/icons.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/store.js"></script>
+</body>
+</html>

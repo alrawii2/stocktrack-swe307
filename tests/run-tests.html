@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StockTrack test run</title>
+<style>
+  :root { --petrol:#0C2B33; --orange:#FF4A1C; --ok:#1F9E78; --steel:#6B8085; --line:#CBD5D3; --mist:#F4F7F6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px clamp(16px, 4vw, 56px) 64px; font: 15px/1.5 "Avenir Next", "Helvetica Neue", Arial, sans-serif; color: #1A2B30; background: #fff; }
+  h1 { margin: 0 0 4px; font: 700 34px/1.1 Georgia, serif; color: var(--petrol); letter-spacing: -.02em; }
+  p.sub { margin: 0 0 22px; color: var(--steel); }
+  .sum { display: flex; align-items: center; gap: 16px; margin: 0 0 22px; }
+  .badge { padding: 8px 16px; border-radius: 999px; font-weight: 700; color: #fff; background: var(--steel); }
+  .badge.ok { background: var(--ok); } .badge.bad { background: var(--orange); }
+  button { font: inherit; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button:hover { background: var(--mist); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; padding: 10px 12px; background: var(--petrol); color: #fff; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: var(--mist); }
+  td.id { font-weight: 700; color: var(--petrol); white-space: nowrap; }
+  td.st { font-weight: 700; white-space: nowrap; } td.st.pass { color: var(--ok); } td.st.fail { color: var(--orange); }
+  code { font: 13px Menlo, Consolas, monospace; background: #EEF2F1; padding: 1px 5px; border-radius: 4px; }
+  .note { margin-top: 22px; color: var(--steel); font-size: 13px; max-width: 70ch; }
+</style>
+</head>
+<body>
+<h1>StockTrack test run</h1>
+<p class="sub">Test cases TC01–TC14 against the real <code>ST</code> data module. This page uses its own storage and has no cloud sync, so it never touches the shop data.</p>
+<div class="sum"><span id="badge" class="badge">Running…</span><button id="again">Run again</button></div>
+<table>
+  <thead><tr><th>ID</th><th>Scenario</th><th>Expected result</th><th>Actual result</th><th>Status</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<p class="note">TC15 (store ↔ admin sync on the live sites) and TC16 (phone-width layout) need a browser session; see <code>tests/README.md</code>.</p>
+
+<script>window.STOCKTRACK_TEST = true;</script>
+<script src="../public/assets/data.js"></script>
+<script>
+(function () {
+  const tests = [];
+  const tc = (id, scenario, expected, fn) => tests.push({ id, scenario, expected, fn });
+  const customer = () => ST.signIn('store', ST.DEMO.customer.email, ST.DEMO.customer.password);
+  const clean = () => { ST.signOut('store'); ST.signOut('admin'); };
+
+  tc('TC01', 'Baseline KPI calculation', '8 products, 130 units, 2 low-stock (CT-205, WB-410), value ₺13.049,00', () => {
+    ST.reset(); const k = ST.kpis(), skus = ST.lowStock().map(p => p.sku).sort().join(', ');
+    return [k.products === 8 && k.units === 130 && k.low === 2 && k.value === 13049 && skus === 'CT-205, WB-410', `${k.products} products, ${k.units} units, ${k.low} low-stock (${skus}), value ${ST.money(k.value)}`];
+  });
+  tc('TC02', 'Normal sale recording: Ceramic Mug × 2', 'Stock 32 → 30, units 128, value drops by ₺84,00, message "Sale recorded: 2 × Ceramic Mug."', () => {
+    ST.reset(); const r = ST.recordSale('p1', 2), k = ST.kpis();
+    return [r.ok && r.msg === 'Sale recorded: 2 × Ceramic Mug.' && ST.product('p1').stock === 30 && k.units === 128 && k.value === 13049 - 84, `stock ${ST.product('p1').stock}, units ${k.units}, value ${ST.money(k.value)}, "${r.msg}"`];
+  });
+  tc('TC03', 'Insufficient stock guard: Water Bottle × 5 (stock 4)', 'Sale rejected, stock stays 4, message "Sale could not be recorded: insufficient stock."', () => {
+    ST.reset(); const r = ST.recordSale('p4', 5);
+    return [!r.ok && r.msg === 'Sale could not be recorded: insufficient stock.' && ST.product('p4').stock === 4, `ok=${r.ok}, stock ${ST.product('p4').stock}, "${r.msg}"`];
+  });
+  tc('TC04', 'Low-stock threshold trigger: sell 12 Notebook Sets (stock 18, min 6)', 'Stock 6 (≤ min), flagged Reorder, low-stock count 3, suggested reorder 6', () => {
+    ST.reset(); ST.recordSale('p3', 12); const p = ST.product('p3');
+    return [p.stock === 6 && ST.isLow(p) && ST.kpis().low === 3 && ST.reorderQty(p) === 6, `stock ${p.stock}, low=${ST.isLow(p)}, count ${ST.kpis().low}, reorder ${ST.reorderQty(p)}`];
+  });
+  tc('TC05', 'Add product; duplicate SKU; negative stock', 'Floor Lamp added (9 products); duplicate SKU and negative stock rejected', () => {
+    ST.reset();
+    const a = ST.saveProduct({ name: 'Floor Lamp', sku: 'FL-900', category: 'Home & Living', price: 350, cost: 180, stock: 10, min: 5 });
+    const d = ST.saveProduct({ name: 'Copy', sku: 'fl-900', price: 1, cost: 1, stock: 1, min: 1 });
+    const n = ST.saveProduct({ name: 'Neg', sku: 'NG-1', price: 1, cost: 1, stock: -3, min: 1 });
+    return [a.ok && ST.kpis().products === 9 && !ST.isLow(ST.db.products.find(p => p.sku === 'FL-900')) && !d.ok && d.msg === 'SKU already exists.' && !n.ok, `"${a.msg}", products ${ST.kpis().products}, "${d.msg}", "${n.msg}"`];
+  });
+  tc('TC06', 'Create draft supplier orders (clicked twice)', 'One pending order per low-stock item (CT-205: 13, WB-410: 12); no duplicates on the second click', () => {
+    ST.reset(); const r = ST.createDraftOrders(), q = Object.fromEntries(ST.db.purchases.map(o => [ST.product(o.productId).sku, o.qty])); ST.createDraftOrders();
+    return [r.ok && r.msg === 'Draft supplier order prepared for low-stock items.' && q['CT-205'] === 13 && q['WB-410'] === 12 && ST.db.purchases.length === 2, `"${r.msg}", CT-205 ${q['CT-205']}, WB-410 ${q['WB-410']}, orders after second click ${ST.db.purchases.length}`];
+  });
+  tc('TC07', 'Reset demo state after changes', 'Baseline restored (8 products, mug stock 32), message "Demo data restored."', () => {
+    ST.reset(); ST.recordSale('p1', 5); ST.deleteProduct('p2'); const r = ST.reset();
+    return [r.msg === 'Demo data restored.' && ST.kpis().products === 8 && ST.product('p1').stock === 32 && ST.db.purchases.length === 0, `"${r.msg}", products ${ST.kpis().products}, mug stock ${ST.product('p1').stock}`];
+  });
+  tc('TC08', 'Empty inventory state (delete all products)', '0 products, KPIs 0 / 0 / 0 / ₺0,00, message "No reorder suggestions. Inventory levels are healthy."', () => {
+    ST.reset(); ST.db.products.map(p => p.id).forEach(id => ST.deleteProduct(id)); const k = ST.kpis(), r = ST.createDraftOrders();
+    return [k.products === 0 && k.units === 0 && k.low === 0 && k.value === 0 && !r.ok && r.msg === 'No reorder suggestions. Inventory levels are healthy.', `${k.products} products, ${k.units} units, ${k.low} low, value ${ST.money(k.value)}, "${r.msg}"`];
+  });
+  tc('TC09', 'Customer places an order: 2 Ceramic Mugs', 'Order Pending, total ₺179,80, mug stock 32 → 30, bag empty, 4 orders in total', () => {
+    ST.reset(); const u = customer(); ST.addToCart('p1', 2); const r = ST.placeOrder(u.user); clean();
+    return [u.ok && r.ok && r.order.status === 'Pending' && r.order.total === 179.8 && ST.product('p1').stock === 30 && ST.cartCount() === 0 && ST.db.orders.length === 4, `status ${r.order && r.order.status}, total ${ST.money(r.order && r.order.total)}, mug stock ${ST.product('p1').stock}, bag ${ST.cartCount()}, orders ${ST.db.orders.length}`];
+  });
+  tc('TC10', 'Bag stock guard: 5 Water Bottles (stock 4)', 'Rejected with "Only 4 in stock."; bag unchanged', () => {
+    ST.reset(); const r = ST.addToCart('p4', 5);
+    return [!r.ok && r.msg === 'Only 4 in stock.' && ST.cartCount() === 0, `ok=${r.ok}, "${r.msg}", bag ${ST.cartCount()}`];
+  });
+  tc('TC11', 'Cancelling an order restores stock once', 'Mug stock returns to 32 and is not restored a second time', () => {
+    ST.reset(); const u = customer(); ST.addToCart('p1', 2); const o = ST.placeOrder(u.user).order; clean();
+    ST.setOrderStatus(o.id, 'Cancelled'); const a = ST.product('p1').stock; ST.setOrderStatus(o.id, 'Delivered'); ST.setOrderStatus(o.id, 'Cancelled');
+    return [a === 32 && ST.product('p1').stock === 32, `after cancel ${a}, after repeating ${ST.product('p1').stock}`];
+  });
+  tc('TC12', 'Delivered records the sale once', 'One sale (₺74,50) is recorded, and no second sale when set Shipped then Delivered again', () => {
+    ST.reset(); const u = customer(); ST.addToCart('p3', 1); const o = ST.placeOrder(u.user).order; clean();
+    const s0 = ST.db.sales.length; ST.setOrderStatus(o.id, 'Delivered'); const s1 = ST.db.sales.length; ST.setOrderStatus(o.id, 'Shipped'); ST.setOrderStatus(o.id, 'Delivered');
+    return [s1 === s0 + 1 && ST.db.sales.length === s1 && ST.db.sales[ST.db.sales.length - 1].total === 74.5, `sales ${s0} → ${s1}, after repeating ${ST.db.sales.length}`];
+  });
+  tc('TC13', 'Receive a purchase order (pressed twice)', 'Canvas Tote Bag stock 7 + 13 = 20, status Received, added once', () => {
+    ST.reset(); ST.createDraftOrders(); const po = ST.db.purchases.find(o => ST.product(o.productId).sku === 'CT-205'); ST.receivePurchase(po.id); const a = ST.product('p2').stock; ST.receivePurchase(po.id);
+    return [a === 20 && ST.product('p2').stock === 20 && po.status === 'Received' && !ST.isLow(ST.product('p2')), `stock ${ST.product('p2').stock}, status ${po.status}`];
+  });
+  tc('TC14', 'Sign-in rules and password storage', 'Wrong password refused; customer signs in; customer cannot open admin; no plain-text password stored', () => {
+    ST.reset(); const bad = ST.signIn('store', ST.DEMO.customer.email, 'wrong'), good = ST.signIn('store', ST.DEMO.customer.email, ST.DEMO.customer.password);
+    const nope = ST.signIn('admin', ST.DEMO.customer.email, ST.DEMO.customer.password), adm = ST.signIn('admin', ST.DEMO.admin.email, ST.DEMO.admin.password);
+    const raw = localStorage.getItem('stocktrack-test') || ''; const plain = ST.db.users.some(u => 'password' in u) || raw.includes(ST.DEMO.admin.password) || raw.includes(ST.DEMO.customer.password);
+    clean();
+    return [!bad.ok && good.ok && !nope.ok && adm.ok && !plain, `wrong password: "${bad.msg}", customer ${good.ok}, customer on admin: "${nope.msg}", admin ${adm.ok}, plain-text password stored: ${plain}`];
+  });
+
+  function run() {
+    const rows = document.getElementById('rows'); rows.innerHTML = ''; let passed = 0; const results = [];
+    for (const t of tests) {
+      let ok = false, actual = '';
+      try { [ok, actual] = t.fn(); } catch (e) { actual = 'Error: ' + e.message; }
+      if (ok) passed++; results.push({ id: t.id, scenario: t.scenario, expected: t.expected, actual, pass: ok });
+      const tr = document.createElement('tr');
+      [['id', t.id], ['', t.scenario], ['', t.expected], ['', actual], ['st ' + (ok ? 'pass' : 'fail'), ok ? 'Pass' : 'FAIL']].forEach(([c, v]) => { const td = document.createElement('td'); td.className = c; td.textContent = v; tr.appendChild(td); });
+      rows.appendChild(tr);
+    }
+    ST.reset(); clean();
+    const b = document.getElementById('badge'); b.textContent = passed + ' of ' + tests.length + ' passed'; b.className = 'badge ' + (passed === tests.length ? 'ok' : 'bad');
+    window.TEST_RESULTS = results; document.title = 'StockTrack test run: ' + passed + '/' + tests.length;
+  }
+  document.getElementById('again').addEventListener('click', run);
+  run();
+})();
+</script>
+</body>
+</html>
