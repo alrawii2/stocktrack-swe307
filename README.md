@@ -83,8 +83,8 @@ Geist Mono and Instrument Serif (SIL Open Font Licence). The product photographs
 
 ## AI use
 
-The original prototype was drafted with Gemini. The redesigned storefront and admin panel, the shared data module, the cloud sync and the
-deployment were built with Claude (Anthropic). The full declaration is in the report, section 5.14.
+AI tools were used in this project: for the original prototype, and for the redesigned storefront and admin panel, the shared data module,
+the cloud sync and the deployment. The full declaration, naming every tool and what it was used for, is in the report, section 5.14.
 
 ## Team
 
