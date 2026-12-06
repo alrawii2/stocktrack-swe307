@@ -14,4 +14,4 @@ storage key (`stocktrack-test`) and switches the cloud sync off, so a test run c
 1. Open the storefront (`https://anasravioglu.pages.dev`), sign in as the demo customer, add one item to the bag and place the order.
 2. Open the admin panel (`https://admin.anasravioglu.pages.dev`) in another tab and sign in as the demo admin.
 3. Within about five seconds the admin overview shows the lower unit count and the Orders page lists the new Pending order.
-4. Settings → Reset demo data restores the baseline for the next run.
+4. Settings → Reset demo restores the baseline for the next run.

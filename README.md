@@ -15,7 +15,7 @@ Term project for **SWE307 Software Systems Analysis and Design**, İstinye Unive
 | Storefront | `customer@stocktrack.demo` | `demo123` |
 | Admin panel | `admin@stocktrack.demo` | `admin123` |
 
-Both sites also have a one-click "demo" button on the sign-in screen. The data is demo data and anyone can change it; **Settings → Reset demo data** in the admin panel restores the baseline (8 products, 130 units, ₺13.049,00 at unit cost).
+Both sites also have a one-click "demo" button on the sign-in screen. The data is demo data and anyone can change it; **Settings → Reset demo** in the admin panel restores the baseline (8 products, 130 units, ₺13.049,00 at unit cost).
 
 ## What it does
 

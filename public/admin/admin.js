@@ -320,9 +320,9 @@
     settings: {
       html() {
         return `${head('Settings', '')}
-        <section class="panel"><div class="panel-body settings-row"><div><h3>Reset demo</h3><p>Restores the sample products, suppliers and history. Accounts and transactions created in this browser are removed.</p></div><button class="btn" data-act="ask-reset">${icon('rotate-ccw', 16)}Reset demo</button></div></section>
+        <section class="panel"><div class="panel-body settings-row"><div><h3>Reset demo</h3><p>Restores the sample products, suppliers and history for everyone using the demo. Accounts, orders and sales created since then are removed.</p></div><button class="btn" data-act="ask-reset">${icon('rotate-ccw', 16)}Reset demo</button></div></section>
         <section class="panel"><div class="panel-head"><h3>About this build</h3></div><div class="panel-body info">
-          <div>${icon('database', 16)}Prototype data lives in this browser&rsquo;s localStorage.</div>
+          <div>${icon('database', 16)}Data is kept in this browser and mirrored to a shared Cloudflare database on the live sites.</div>
           <div>${icon('monitor-smartphone', 16)}Storefront and admin share the same data and update each other live.</div>
           <div>${icon('lock', 16)}No real payments are collected. Demo accounts only.</div></div></section>`;
       }
